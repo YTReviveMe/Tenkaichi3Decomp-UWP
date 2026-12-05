@@ -3,9 +3,15 @@
 
 import argparse
 import concurrent.futures
+import os
 import pathlib
 import subprocess
 import sys
+
+from clang.cindex import Config
+
+if os.environ.get("BT3_LIBCLANG_DLL"):
+    Config.set_library_file(os.environ["BT3_LIBCLANG_DLL"])
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "port/tools"))

@@ -1,7 +1,7 @@
 # Tenkaichi3Decomp UWP
 
-Xbox Dev Mode port of [Tenkaichi3Decomp](https://github.com/z3xox/Tenkaichi3Decomp), based on upstream v0.1.39.
-The Xbox build is 0.1.39.1. See [Xbox setup and build instructions](port/uwp/README.md).
+Xbox Dev Mode port of [Tenkaichi3Decomp](https://github.com/z3xox/Tenkaichi3Decomp), based on upstream v0.1.39.6.
+The Xbox build is 0.1.39.7. See [Xbox setup and build instructions](port/uwp/README.md).
 
 ## Upstream PC port
 
@@ -42,6 +42,10 @@ This Xbox fork is separate and requires your own disc image.
   lettering (cut from the disc's name pictures while the game runs). They are not written to the save and are
   not offered in an online match. See [docs/port/adding_stages.md](docs/port/adding_stages.md) and
   [adding_songs.md](docs/port/adding_songs.md).
+- Script mods: small Lua programs in the `mods` folder next to the game (`mods/<name>/mod.lua`) that draw over the
+  picture, read the fight and change how the fight camera is shown. They cannot change a fight, so they work online
+  and with replays. F1 > Mods switches them on and off and shows their settings. See [docs/port/mods.md](docs/port/mods.md)
+  and the examples in `port/examples/mods`.
 - In the game, **F1** opens the settings, or **START + SELECT** on a controller (which also works the window: d-pad and
   Cross, Circle to leave, L1 / R1 for the tabs). Controls has a row to choose another key or button. When a newer release
   is available, the main menu says so and the window offers to download it in the background, check its signature

@@ -26,6 +26,9 @@ if(BT3_GAME)
         ${CMAKE_CURRENT_SOURCE_DIR}/assets/Square150x150Logo.png
         ${CMAKE_CURRENT_SOURCE_DIR}/assets/Square44x44Logo.png
         ${CMAKE_CURRENT_SOURCE_DIR}/assets/SplashScreen.png)
+    set(lua_license "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/lua/LICENSE")
+    set_source_files_properties("${lua_license}" PROPERTIES
+        VS_DEPLOYMENT_CONTENT 1 VS_DEPLOYMENT_LOCATION "licenses/lua")
     file(GLOB tbo_assets CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/../tbo/ui/*.png")
     list(APPEND tbo_assets "${CMAKE_CURRENT_SOURCE_DIR}/../tbo/ui/CREDITS.md")
@@ -75,7 +78,7 @@ if(BT3_GAME)
         message(FATAL_ERROR "Run the UWP game and host object builders first")
     endif()
     add_executable(bt3_uwp_game WIN32 game_entry.cpp GamePackage.appxmanifest
-                   ${package_assets} ${tbo_assets} ${font_assets} ${translation_assets} "${sdl_dll}" "${data_manifest}")
+                   ${package_assets} ${lua_license} ${tbo_assets} ${font_assets} ${translation_assets} "${sdl_dll}" "${data_manifest}")
     set_target_properties(bt3_uwp_game PROPERTIES OUTPUT_NAME Tenkaichi3DecompUWP)
     set_property(TARGET bt3_uwp_game PROPERTY VS_WINDOWS_TARGET_PLATFORM_MIN_VERSION "10.0.19041.0")
     set_source_files_properties(game_entry.cpp PROPERTIES COMPILE_OPTIONS /ZW)

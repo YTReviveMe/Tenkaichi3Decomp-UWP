@@ -53,6 +53,7 @@ def compile_newlib(source):
 def compile_cpp(source):
     obj = OUT / ("cxx_" + source.stem + ".obj")
     cmd = ["clang-cl", "/c", "/std:c++17", "/O2", "/MD", "/EHsc-", "/GR-",
+           "/DIMGUI_ENABLE_TEST_ENGINE=1",
            "/DBT3_UWP=1", "/DWINAPI_FAMILY=WINAPI_FAMILY_APP",
            "/D_CRT_SECURE_NO_WARNINGS", f"/I{SDL}",
            f"/I{ROOT / 'port/third_party/imgui'}", f"/I{ROOT / 'port/src/gs'}",

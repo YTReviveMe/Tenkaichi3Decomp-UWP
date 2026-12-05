@@ -67,6 +67,9 @@ int UpdCrypto_Check(const uint8_t sig[64], const uint8_t pub[32], const uint8_t 
 #ifdef _WIN32
 #define ASSET GAME "-windows-x64.zip"
 #define GAME_EXE GAME ".exe"
+#elif defined(__APPLE__)
+#define ASSET GAME "-macos-arm64.zip" /* (the release's Mac zip, Apple Silicon) */
+#define GAME_EXE GAME
 #else
 #define ASSET GAME "-linux-x64.zip"
 #define GAME_EXE GAME
@@ -669,10 +672,6 @@ static int SDLCALL check_thread(void *arg) {
     js_asset(json, ASSET, &zip);
     js_asset(json, ASSET ".sig", &sig);
     can = 1;
-#ifdef __APPLE__
-    can = 0;
-    SDL_strlcpy(cannot, "There is no release for macOS: build the new version from its source.", sizeof(cannot));
-#endif
     if (can && !key_set(key)) {
         can = 0;
         SDL_strlcpy(cannot, "This build has no update key: it cannot install updates itself. Download the release by hand.", sizeof(cannot));
@@ -876,14 +875,14 @@ static int user_file(const char *rel) {
         "saves/",       /* the memory cards */
         "gamedata/",    /* the game's data unpacked from the player's disc; its mods/, the menu text made from the disc,
                            the translations copied there and edited */
-        "mods/",        /* (mods kept beside the folder by some players) */
+        "mods/",        /* the script mods (gs/mods.c), and file mods kept beside the folder by some players */
         "update/",      /* the update's own folder */
         "bars/",        /* bars/faces.txt: the player's own faces of the fight panels */
         "net_session/", /* what an online session leaves for the next start */
         "screenshots/", "replays/", "shots/",
     };
     static const char *const files[] = {
-        "bt3_settings.txt", "bt3_pipelines.txt", "online_name.txt", "zdump.bin", "a11y_log.txt", "a11y_untranslated.txt",
+        "bt3_settings.txt", "bt3_mods.txt", "bt3_pipelines.txt", "online_name.txt", "zdump.bin", "a11y_log.txt", "a11y_untranslated.txt",
         "prism.dll", "libprism.so", /* the screen reader's library, placed there by the player */
     };
     static const char *const own[] = {"textures/", "songs/", "stages/"}; /* packs, added songs and stages */
@@ -985,6 +984,20 @@ typedef struct {
 
 static void path_of(char *out, size_t size, const char *rel, const char *suffix) {
     SDL_snprintf(out, size, "%s%s%s", sU.root, rel, suffix);
+}
+
+/* The script mods that come with a release (port/tools/package.py, mods/<name>/...): a file of one the player does not
+   have yet is installed like the program's own; one they have, changed or not, stays theirs (user_file). So a new
+   example mod reaches a player who updates, and nothing of theirs is overwritten. (One the player deleted comes back,
+   switched off as every mod starts.) */
+static int new_bundled_mod(const char *rel) {
+    char path[1024];
+    SDL_PathInfo info;
+    if (strncmp(rel, "mods/", 5) != 0 || strchr(rel + 5, '/') == NULL) { /* (a mod's folder's files; not mods/README.txt) */
+        return 0;
+    }
+    path_of(path, sizeof(path), rel, "");
+    return !SDL_GetPathInfo(path, &info);
 }
 
 /* Folders a path needs, made; those made are listed in `made` (for undoing). */
@@ -1113,7 +1126,7 @@ static int SDLCALL install_thread(void *arg) {
         if (why[0] != '\0') {
             break;
         }
-        if (user_file(rel)) {
+        if (user_file(rel) && !new_bundled_mod(rel)) {
             fprintf(stderr, "bt3: update: kept yours (the archive has it, it is not written): %s\n", rel);
             kept++;
             continue;
@@ -1127,7 +1140,7 @@ static int SDLCALL install_thread(void *arg) {
         items[count].index = (unsigned)i;
         unixMode = (st.m_version_made_by >> 8) == 3 ? (unsigned)(st.m_external_attr >> 16) & 07777 : 0;
         items[count].mode = unixMode != 0 ? unixMode : 0644;
-        if (strcmp(rel, GAME_EXE) == 0 || strcmp(rel, GAME "-setup") == 0 || strstr(rel, ".so") != NULL) {
+        if (strcmp(rel, GAME_EXE) == 0 || strcmp(rel, GAME "-setup") == 0 || strstr(rel, ".so") != NULL || strstr(rel, ".dylib") != NULL) {
             items[count].mode |= 0755; /* (the programs stay programs, whatever the archive says) */
         }
         haveGame = haveGame || strcmp(rel, GAME_EXE) == 0;
